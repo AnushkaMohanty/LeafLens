@@ -4,6 +4,8 @@ os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
 import streamlit as st
 import numpy as np
 import json
+import gdown
+
 from tensorflow.keras.models import load_model
 from tensorflow.keras.preprocessing import image
 from tensorflow.keras.applications.efficientnet import preprocess_input
@@ -18,10 +20,22 @@ st.set_page_config(
     layout="centered"
 )
 
+# ---------------- DOWNLOAD MODEL ----------------
+MODEL_PATH = "effnet_final_plant_disease_recog_model_pwp.keras"
+
+if not os.path.exists(MODEL_PATH):
+
+    file_id = "12t6Al-bX5W9aHx02GlHvzrxanYNxSAVB"
+
+    url = f"https://drive.google.com/uc?id={file_id}"
+
+    with st.spinner("Downloading AI model... Please wait."):
+        gdown.download(url, MODEL_PATH, quiet=False)
+
 # ---------------- LOAD MODEL ----------------
 @st.cache_resource
 def load_my_model():
-    return load_model("effnet_final_plant_disease_recog_model_pwp.keras")
+    return load_model(MODEL_PATH)
 
 model = load_my_model()
 
@@ -66,6 +80,7 @@ if uploaded_file is not None:
 
     # Display image
     img = Image.open(uploaded_file).convert("RGB")
+
     st.image(
         img,
         caption="Uploaded Image",
