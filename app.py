@@ -84,53 +84,62 @@ if uploaded_file is not None:
     st.image(
         img,
         caption="Uploaded Image",
-        use_container_width=True
+        width="stretch"
     )
 
-    # Preprocess image
-    img = img.resize(IMG_SIZE)
+    # ---------------- SUBMIT BUTTON ----------------
+    analyze_clicked = st.button(
+        "🔍 Analyze Leaf",
+        width="stretch",
+        type="primary"
+    )
 
-    img_array = image.img_to_array(img)
-    img_array = preprocess_input(img_array)
-    img_array = np.expand_dims(img_array, axis=0)
+    if analyze_clicked:
+        with st.spinner("🌿 Analyzing leaf... please wait."):
+            # Preprocess image
+            img_proc = img.resize(IMG_SIZE)
 
-    # Predict
-    prediction = model.predict(img_array)[0]
+            img_array = image.img_to_array(img_proc)
+            img_array = preprocess_input(img_array)
+            img_array = np.expand_dims(img_array, axis=0)
 
-    predicted_index = np.argmax(prediction)
-    predicted_class = class_names[predicted_index]
-    confidence = float(np.max(prediction)) * 100
+            # Predict
+            prediction = model.predict(img_array)[0]
 
-    # ---------------- BACKGROUND CHECK ----------------
-    if predicted_class == "Background_without_leaves":
-        st.error(
-            "❌ No leaf detected. Please upload a clear leaf image."
-        )
-        st.stop()
+        predicted_index = np.argmax(prediction)
+        predicted_class = class_names[predicted_index]
+        confidence = float(np.max(prediction)) * 100
 
-    # ---------------- LOW CONFIDENCE WARNING ----------------
-    if confidence < 40:
-        st.warning(
-            "⚠️ Low confidence prediction. Try uploading a clearer leaf image."
-        )
+        # ---------------- BACKGROUND CHECK ----------------
+        if predicted_class == "Background_without_leaves":
+            st.error(
+                "❌ No leaf detected. Please upload a clear leaf image."
+            )
+            st.stop()
 
-    # ---------------- SPLIT PLANT + DISEASE ----------------
-    if "___" in predicted_class:
-        plant, disease = predicted_class.split("___")
-    else:
-        plant = predicted_class
-        disease = "Healthy / Unknown"
+        # ---------------- LOW CONFIDENCE WARNING ----------------
+        if confidence < 40:
+            st.warning(
+                "⚠️ Low confidence prediction. Try uploading a clearer leaf image."
+            )
 
-    # ---------------- RESULT ----------------
-    st.success("✅ Prediction Complete!")
+        # ---------------- SPLIT PLANT + DISEASE ----------------
+        if "___" in predicted_class:
+            plant, disease = predicted_class.split("___")
+        else:
+            plant = predicted_class
+            disease = "Healthy / Unknown"
 
-    st.markdown("## 🌿 Detected Result")
+        # ---------------- RESULT ----------------
+        st.success("✅ Prediction Complete!")
 
-    col1, col2 = st.columns(2)
+        st.markdown("## 🌿 Detected Result")
 
-    col1.metric("🌱 Plant", plant)
-    col2.metric("🦠 Disease", disease)
+        col1, col2 = st.columns(2)
 
-    st.progress(int(confidence))
+        col1.metric("🌱 Plant", plant)
+        col2.metric("🦠 Disease", disease)
 
-    st.write(f"### Confidence: {confidence:.2f}%")
+        st.progress(int(confidence))
+
+        st.write(f"### Confidence: {confidence:.2f}%")
